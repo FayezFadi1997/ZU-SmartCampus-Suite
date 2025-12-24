@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Step-by-Step Wiring Guide - ZU SmartCampus Suite</title>
+    <link rel="icon" type="image/jpeg" href="assets/website icon/light mode.jpeg">
+    <link rel="apple-touch-icon" href="assets/website icon/light mode.jpeg">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="assets/theme-manager.js"></script>
+    <style>
+        :root {
+            /* Core colors */
+            --color-light-beige: #F5EFE7;
+            --color-dark-beige: #D8C4B6;
+            --color-light-blue: #4F709C;
+            --color-dark-blue: #213555;
+
+            /* Functional roles */
+            --bg-color: var(--color-light-beige);
+            --card-bg: var(--color-light-blue);
+            --text-color: var(--color-dark-blue);
+            --secondary-text-color: var(--color-dark-beige);
+            --accent-color: var(--color-dark-beige);
+            --border-color: var(--color-dark-beige);
+            --hover-color: var(--color-dark-blue);
+
+            /* Gradients */
+            --bg-gradient: linear-gradient(135deg, #F5EFE7, #D8C4B6);
+            --accent-gradient: linear-gradient(135deg, #4F709C, #213555);
+        }
+
+        [data-theme="dark"] {
+            /* Functional roles */
+            --bg-color: var(--color-dark-blue);
+            --card-bg: var(--color-dark-beige);
+            --text-color: var(--color-light-beige);
+            --secondary-text-color: var(--color-light-blue);
+            --accent-color: var(--color-light-blue);
+            --border-color: rgba(79, 112, 156, 0.3);
+            --hover-color: var(--color-light-beige);
+
+            /* Gradients */
+            --bg-gradient: linear-gradient(135deg, #213555, #4F709C);
+            --accent-gradient: linear-gradient(135deg, #D8C4B6, #F5EFE7);
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(33, 53, 85, 0.2);
+            overflow: hidden;
+            transition: background 0.4s ease;
+        }
+        .header {
+            background: var(--accent-gradient);
+            color: var(--bg-color);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--bg-color);
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        .step-container {
+            padding: 40px;
+        }
+        .step {
+            background: var(--bg-color);
+            margin: 30px 0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(33, 53, 85, 0.1);
+            transition: background 0.4s ease, transform 0.3s ease;
+        }
+        
+        .step:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(33, 53, 85, 0.15);
+        }
+        .step-header {
+            background: var(--accent-gradient);
+            color: var(--bg-color);
+            padding: 20px;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+        .step-content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+        
+        @media (max-width: 768px) {
+            .step-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .theme-toggle {
+                top: 10px;
+                right: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+            
+            body {
+                padding: 10px;
+            }
+        }
+        .step-instructions {
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        .step-visual {
+            text-align: center;
+        }
+        .component-list {
+            background: var(--accent-color);
+            color: var(--text-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+        .wire-color {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        .red { background: #ff4444; }
+        .green { background: #4CAF50; }
+        .blue { background: #007bff; }
+        .black { background: #343a40; }
+        .yellow { background: #ffc107; }
+        .check-item {
+            background: rgba(79, 112, 156, 0.1);
+            border-left: 5px solid var(--color-light-blue);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            color: var(--text-color);
+            transition: all 0.4s ease;
+        }
+        .warning-item {
+            background: rgba(216, 196, 182, 0.2);
+            border-left: 5px solid var(--color-dark-beige);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            color: var(--text-color);
+            transition: all 0.4s ease;
+        }
+        .btn {
+            background: var(--accent-gradient);
+            color: var(--bg-color);
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(33, 53, 85, 0.2);
+        }
+        .progress-bar {
+            background: var(--accent-color);
+            height: 10px;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+            transition: background 0.4s ease;
+        }
+        .progress-fill {
+            background: var(--accent-gradient);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                <i class="fas fa-moon" id="theme-icon"></i>
+            </button>
+            <h1>🔧 ESP32 Step-by-Step Wiring Guide</h1>
+            <p>Clear, detailed instructions for your dual LED status controller</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <p id="progress-text">Step 0 of 9 - Get Ready!</p>
+        </div>
+
+        <div class="step-container">
+            <!-- Step 0: Preparation -->
+            <div class="step" id="step-0">
+                <div class="step-header">📦 Step 0: Gather Components</div>
+                <div class="step-content">
+                    <div class="step-instructions">
+                        <h3>What You Need:</h3>
+                        <div class="component-list">
+                            <p>✅ <strong>ESP32 DevKit V1</strong> (you have this)</p>
+                            <p>✅ <strong>Full-size breadboard</strong> (you have this)</p>
+                            <p>🔴 <strong>1x Red LED</strong> (5mm)</p>
+                            <p>🟢 <strong>1x Green LED</strong> (5mm)</p>
+                            <p>⚡ <strong>2x 220Ω Resistors</strong></p>
+                            <p>🔘 <strong>1x Toggle Switch</strong></p>
+                            <p>🔌 <strong>7x Jumper Wires</strong> (Male-Male)</p>
+                            <p>💻 <strong>USB Cable</strong> (you have this)</p>
+                            <p>📱 <strong>WiFi Network</strong> (for server connection)</p>
+                        </div>
+                        <div class="check-item">
+                            <strong>✓ Ready Check:</strong> Make sure all components are within reach before starting.
+                        </div>
+                    </div>
+                    <div class="step-visual">
+                        <svg width="300" height="200" viewBox="0 0 300 200">
+                            <rect x="50" y="50" width="200" height="100" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2" rx="10"/>
+                            <text x="150" y="105" text-anchor="middle" font-size="16" font-weight="bold">Component Box</text>
+                            <circle cx="80" cy="80" r="8" fill="#ff4444"/>
+                            <circle cx="120" cy="80" r="8" fill="#4CAF50"/>
+                            <rect x="160" y="75" width="30" height="10" fill="#8d6e63"/>
+                            <rect x="200" y="75" width="20" height="10" fill="#607d8b"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 1: Position ESP32 -->
+            <div class="step" id="step-1" style="display:none;">
+                <div class="step-header">📍 Step 1: Position ESP32 on Breadboard</div>
+                <div class="step-content">
+                    <div class="step-instructions">
+                        <h3>Placement Instructions:</h3>
+                        <p><strong>1.</strong> Place ESP32 across the center gap of breadboard</p>
+                        <p><strong>2.</strong> USB connector should face outward for easy access</p>
+                        <p><strong>3.</strong> Ensure pins go into different sections (top and bottom)</p>
+                        <p><strong>4.</strong> Press down gently but firmly</p>
+                        
+                        <div class="check-item">
+                            <strong>✓ Check:</strong> All pins should be fully inserted into breadboard holes
+                        </div>
+                        <div class="warning-item">
+                            <strong>⚠ Important:</strong> Don't force it! If pins don't go in easily, check alignment
+                        </div>
+                    </div>
+                    <div class="step-visual">
+                        <svg width="300" height="250" viewBox="0 0 300 250">
+                            <!-- Breadboard -->
+                            <rect x="50" y="50" width="200" height="150" fill="#f8f8f8" stroke="#ddd" stroke-width="2" rx="5"/>
+                            <line x1="60" y1="70" x2="60" y2="180" stroke="#dc3545" stroke-width="3"/>
+                            <line x1="240" y1="70" x2="240" y2="180" stroke="#343a40" stroke-width="3"/>
+                            <!-- Center gap -->
+                            <rect x="60" y="120" width="180" height="10" fill="#ddd"/>
+                            <!-- ESP32 -->
+                            <rect x="120" y="100" width="60" height="50" fill="#2c3e50" rx="3"/>
+                            <text x="150" y="130" text-anchor="middle" fill="white" font-size="10">ESP32</text>
+                            <!-- USB -->
+                            <rect x="140" y="90" width="20" height="8" fill="#95a5a6"/>
+                            <text x="150" y="220" text-anchor="middle" font-size="12" font-weight="bold">Positioned Correctly</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Ground Connection -->
+            <div class="step" id="step-2" style="display:none;">
+                <div class="step-header">⚫ Step 2: Connect Ground Wire</div>
+                <div class="step-content">
+                    <div class="step-instructions">
+                        <h3>Ground Connection:</h3>
+                        <p><strong>1.</strong> Take a <span class="wire-color black"></span> black jumper wire</p>
+                        <p><strong>2.</strong> Connect ESP32 <strong>GND pin</strong> (left side)</p>
+                        <p><strong>3.</strong> Connect to <strong>negative power rail (-)</strong> on breadboard</p>
+                        <p><strong>4.</strong> This is the blue line on your breadboard</p>
+                        
+                        <div class="check-item">
+                            <strong>✓ Check:</strong> Wire is firmly connected at both ends
+                        </div>
+                        <div class="warning-item">
+                            <strong>⚠ Critical:</strong> This ground connection is essential for all components
+                        </div>
+                    </div>
+                    <div class="step-visual">
+                        <svg width="300" height="250" viewBox="0 0 300 250">
+                            <!-- Breadboard -->
+                            <rect x="50" y="50" width="200" height="150" fill="#f8f8f8" stroke="#ddd" stroke-width="2" rx="5"/>
+                            <line x1="60" y1="70" x2="60" y2="180" stroke="#dc3545" stroke-width="3"/>
+                            <line x1="70" y1="70" x2="70" y2="180" stroke="#343a40" stroke-width="4"/>
+                            <!-- ESP32 -->
+                            <rect x="120" y="100" width="60" height="50" fill="#2c3e50" rx="3"/>
+                            <!-- GND wire -->
+                            <line x1="115" y1="110" x2="70" y2="110" stroke="#343a40" stroke-width="3"/>
+                            <circle cx="115" cy="110" r="3" fill="#f39c12"/>
+                            <text x="90" y="105" font-size="10" fill="#343a40">GND</text>
+                            <text x="150" y="220" text-anchor="middle" font-size="12" font-weight="bold">Ground Connected</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Red LED -->
+            <div class="step" id="step-3" style="display:none;">
+                <div class="step-header">🔴 Step 3: Wire Red LED Circuit (Offline Status Indicator)</div>
+                <div class="step-content">
+                    <div class="step-instructions">
+                        <h3>🔴 Red LED Circuit - Detailed Instructions:</h3>
+                        
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #ffc107;">
+                            <h4>📍 LED Polarity - VERY IMPORTANT!</h4>
+                            <p><strong>Long leg = POSITIVE (+)</strong> - Goes to resistor</p>
+                            <p><strong>Short leg = NEGATIVE (-)</strong> - Goes to ground</p>
+                            <p><strong>Flat side = NEGATIVE (-)</strong> - Additional indicator</p>
+                        </div>
+
+                        <h4>Step-by-Step Wiring:</h4>
+                        
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>3A.</strong> 📍 <strong>Place Red LED on breadboard:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Find an empty area on your breadboard</li>
+                                <li>Insert LED with <strong>long leg UP</strong> (positive)</li>
+                                <li>Insert LED with <strong>short leg DOWN</strong> (negative)</li>
+                                <li>Make sure legs go into different rows</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>3B.</strong> ⚡ <strong>Connect 220Ω Resistor:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Take your 220Ω resistor (like the one you showed me)</li>
+                                <li>Connect one end to LED <strong>long leg</strong> (positive)</li>
+                                <li>Connect other end to an empty breadboard row</li>
+                                <li>Resistor direction doesn't matter</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>3C.</strong> 🔴 <strong>Connect GPIO 4 Wire:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Take a <span class="wire-color red"></span> RED jumper wire</li>
+                                <li>Connect one end to ESP32 <strong>GPIO 4</strong> pin</li>
+                                <li>Connect other end to the <strong>free end of resistor</strong></li>
+                                <li>This completes: GPIO 4 → Resistor → LED+</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>3D.</strong> ⚫ <strong>Connect Ground Wire:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Take a <span class="wire-color black"></span> BLACK jumper wire</li>
+                                <li>Connect one end to LED <strong>short leg</strong> (negative)</li>
+                                <li>Connect other end to breadboard <strong>GND rail (-)</strong></li>
+                                <li>This completes: LED- → GND</li>
+                            </ul>
+                        </div>
+
+                        <div class="check-item">
+                            <strong>✓ Final Check:</strong> 
+                            <p>Complete circuit: GPIO 4 → Red Wire → Resistor → LED Long Leg → LED Short Leg → Black Wire → GND Rail</p>
+                        </div>
+                        
+                        <div class="warning-item">
+                            <strong>⚠ CRITICAL:</strong> If LED doesn't light up later, check polarity first! Swap LED legs if needed.
+                        </div>
+
+                        <div style="background: #d4edda; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #28a745;">
+                            <h4>🎯 What This Circuit Does:</h4>
+                            <p>When ESP32 sends a HIGH signal to GPIO 4 → Current flows → Resistor limits current → LED lights up RED → Indicates "OFFLINE" status</p>
+                        </div>
+                    </div>
+                    <div class="step-visual">
+                        <svg width="350" height="400" viewBox="0 0 350 400">
+                            <!-- Breadboard section -->
+                            <rect x="50" y="50" width="250" height="300" fill="#f8f8f8" stroke="#ddd" stroke-width="2" rx="10"/>
+                            <text x="175" y="40" text-anchor="middle" font-size="14" font-weight="bold">Red LED Circuit</text>
+                            
+                            <!-- GND Rail -->
+                            <line x1="60" y1="70" x2="60" y2="330" stroke="#343a40" stroke-width="6"/>
+                            <text x="45" y="65" font-size="10" fill="#343a40">GND</text>
+                            
+                            <!-- Red LED with detailed labels -->
+                            <circle cx="150" cy="150" r="15" fill="#ff4444" stroke="#cc0000" stroke-width="3"/>
+                            <text x="150" y="130" text-anchor="middle" font-size="12" font-weight="bold">RED LED</text>
+                            
+                            <!-- LED legs with labels -->
+                            <line x1="150" y1="135" x2="150" y2="110" stroke="#666" stroke-width="3"/>
+                            <line x1="150" y1="165" x2="150" y2="190" stroke="#666" stroke-width="3"/>
+                            <text x="160" y="125" font-size="10" fill="#28a745" font-weight="bold">Long Leg (+)</text>
+                            <text x="160" y="185" font-size="10" fill="#dc3545" font-weight="bold">Short Leg (-)</text>
+                            
+                            <!-- Resistor -->
+                            <rect x="200" y="105" width="50" height="12" fill="#8d6e63" stroke="#5d4037" stroke-width="2" rx="2"/>
+                            <text x="225" y="100" text-anchor="middle" font-size="11" font-weight="bold">220Ω</text>
+                            <text x="225" y="95" text-anchor="middle" font-size="9">Resistor</text>
+                            
+                            <!-- Wires with clear paths -->
+                            <!-- GPIO 4 to Resistor -->
+                            <line x1="280" y1="111" x2="250" y2="111" stroke="#ff4444" stroke-width="4"/>
+                            <text x="285" y="115" font-size="10" fill="#ff4444" font-weight="bold">From GPIO 4</text>
+                            
+                            <!-- Resistor to LED+ -->
+                            <line x1="200" y1="111" x2="150" y2="111" stroke="#ff4444" stroke-width="4"/>
+                            
+                            <!-- LED- to GND -->
+                            <line x1="150" y1="190" x2="60" y2="190" stroke="#343a40" stroke-width="4"/>
+                            <text x="100" y="205" font-size="10" fill="#343a40" font-weight="bold">To GND Rail</text>
+                            
+                            <!-- Connection points -->
+                            <circle cx="150" cy="111" r="3" fill="#ffc107"/>
+                            <circle cx="150" cy="190" r="3" fill="#343a40"/>
+                            <circle cx="200" cy="111" r="3" fill="#ffc107"/>
+                            <circle cx="250" cy="111" r="3" fill="#ff4444"/>
+                            <circle cx="60" cy="190" r="3" fill="#343a40"/>
+                            
+                            <!-- Circuit flow arrows -->
+                            <defs>
+                                <marker id="arrow-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                    <polygon points="0 0, 10 3.5, 0 7" fill="#ff4444"/>
+                                </marker>
+                                <marker id="arrow-black" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                    <polygon points="0 0, 10 3.5, 0 7" fill="#343a40"/>
+                                </marker>
+                            </defs>
+                            
+                            <line x1="270" y1="105" x2="260" y2="105" stroke="#ff4444" stroke-width="2" marker-end="url(#arrow-red)"/>
+                            <line x1="190" y1="105" x2="160" y2="105" stroke="#ff4444" stroke-width="2" marker-end="url(#arrow-red)"/>
+                            <line x1="140" y1="195" x2="70" y2="195" stroke="#343a40" stroke-width="2" marker-end="url(#arrow-black)"/>
+                            
+                            <!-- Step numbers -->
+                            <circle cx="280" cy="90" r="12" fill="#007bff"/>
+                            <text x="280" y="95" text-anchor="middle" fill="white" font-size="10" font-weight="bold">1</text>
+                            
+                            <circle cx="225" cy="85" r="12" fill="#007bff"/>
+                            <text x="225" y="90" text-anchor="middle" fill="white" font-size="10" font-weight="bold">2</text>
+                            
+                            <circle cx="150" cy="95" r="12" fill="#007bff"/>
+                            <text x="150" y="100" text-anchor="middle" fill="white" font-size="10" font-weight="bold">3</text>
+                            
+                            <circle cx="100" cy="220" r="12" fill="#007bff"/>
+                            <text x="100" y="225" text-anchor="middle" fill="white" font-size="10" font-weight="bold">4</text>
+                            
+                            <!-- Legend -->
+                            <text x="175" y="370" text-anchor="middle" font-size="12" font-weight="bold" fill="#28a745">Circuit Complete!</text>
+                            <text x="175" y="385" text-anchor="middle" font-size="10">GPIO 4 → Resistor → LED+ → LED- → GND</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Green LED -->
+            <div class="step" id="step-4" style="display:none;">
+                <div class="step-header">🟢 Step 4: Wire Green LED Circuit (Online Status Indicator)</div>
+                <div class="step-content">
+                    <div class="step-instructions">
+                        <h3>🟢 Green LED Circuit - Detailed Instructions:</h3>
+                        
+                        <div style="background: #d4edda; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #28a745;">
+                            <h4>📍 LED Polarity Reminder - Same as Red LED!</h4>
+                            <p><strong>Long leg = POSITIVE (+)</strong> - Goes to resistor</p>
+                            <p><strong>Short leg = NEGATIVE (-)</strong> - Goes to ground</p>
+                            <p><strong>Flat side = NEGATIVE (-)</strong> - Additional indicator</p>
+                        </div>
+
+                        <h4>Step-by-Step Wiring:</h4>
+                        
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>4A.</strong> 📍 <strong>Place Green LED on breadboard:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Find another empty area on your breadboard</li>
+                                <li>Insert LED with <strong>long leg UP</strong> (positive)</li>
+                                <li>Insert LED with <strong>short leg DOWN</strong> (negative)</li>
+                                <li>Keep it separate from the red LED circuit</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>4B.</strong> ⚡ <strong>Connect Second 220Ω Resistor:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Take your second 220Ω resistor</li>
+                                <li>Connect one end to Green LED <strong>long leg</strong> (positive)</li>
+                                <li>Connect other end to an empty breadboard row</li>
+                                <li>Same principle as red LED resistor</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>4C.</strong> 🟢 <strong>Connect GPIO 5 Wire:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Take a <span class="wire-color green"></span> GREEN jumper wire</li>
+                                <li>Connect one end to ESP32 <strong>GPIO 5</strong> pin</li>
+                                <li>Connect other end to the <strong>free end of resistor</strong></li>
+                                <li>This completes: GPIO 5 → Resistor → LED+</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>4D.</strong> ⚫ <strong>Connect Ground Wire:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Take another <span class="wire-color black"></span> BLACK jumper wire</li>
+                                <li>Connect one end to Green LED <strong>short leg</strong> (negative)</li>
+                                <li>Connect other end to breadboard <strong>GND rail (-)</strong></li>
+                                <li>This completes: LED- → GND</li>
+                            </ul>
+                        </div>
+
+                        <div class="check-item">
+                            <strong>✓ Final Check:</strong> 
+                            <p>Complete circuit: GPIO 5 → Green Wire → Resistor → LED Long Leg → LED Short Leg → Black Wire → GND Rail</p>
+                        </div>
+                        
+                        <div class="warning-item">
+                            <strong>⚠ Double Check:</strong> Now you have TWO LED circuits - Red (GPIO 4) and Green (GPIO 5). Both should connect to the same GND rail.
+                        </div>
+
+                        <div style="background: #d4edda; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #28a745;">
+                            <h4>🎯 What This Circuit Does:</h4>
+                            <p>When ESP32 sends a HIGH signal to GPIO 5 → Current flows → Resistor limits current → LED lights up GREEN → Indicates "ONLINE" status</p>
+                        </div>
+
+                        <div style="background: #e2e3e5; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #6c757d;">
+                            <h4>🔄 How Both LEDs Work Together:</h4>
+                            <p><strong>Only ONE LED will be ON at a time:</strong></p>
+                            <p>• When switch is OFF → Red LED ON, Green LED OFF (Offline)</p>
+                            <p>• When switch is ON → Green LED ON, Red LED OFF (Online)</p>
+                        </div>
+                    </div>
+                    <div class="step-visual">
+                        <svg width="350" height="400" viewBox="0 0 350 400">
+                            <!-- Breadboard section -->
+                            <rect x="50" y="50" width="250" height="300" fill="#f8f8f8" stroke="#ddd" stroke-width="2" rx="10"/>
+                            <text x="175" y="40" text-anchor="middle" font-size="14" font-weight="bold">Green LED Circuit</text>
+                            
+                            <!-- GND Rail -->
+                            <line x1="60" y1="70" x2="60" y2="330" stroke="#343a40" stroke-width="6"/>
+                            <text x="45" y="65" font-size="10" fill="#343a40">GND</text>
+                            
+                            <!-- Green LED with detailed labels -->
+                            <circle cx="150" cy="150" r="15" fill="#4CAF50" stroke="#388e3c" stroke-width="3"/>
+                            <text x="150" y="130" text-anchor="middle" font-size="12" font-weight="bold">GREEN LED</text>
+                            
+                            <!-- LED legs with labels -->
+                            <line x1="150" y1="135" x2="150" y2="110" stroke="#666" stroke-width="3"/>
+                            <line x1="150" y1="165" x2="150" y2="190" stroke="#666" stroke-width="3"/>
+                            <text x="160" y="125" font-size="10" fill="#28a745" font-weight="bold">Long Leg (+)</text>
+                            <text x="160" y="185" font-size="10" fill="#dc3545" font-weight="bold">Short Leg (-)</text>
+                            
+                            <!-- Resistor -->
+                            <rect x="200" y="105" width="50" height="12" fill="#8d6e63" stroke="#5d4037" stroke-width="2" rx="2"/>
+                            <text x="225" y="100" text-anchor="middle" font-size="11" font-weight="bold">220Ω</text>
+                            <text x="225" y="95" text-anchor="middle" font-size="9">Resistor</text>
+                            
+                            <!-- Wires with clear paths -->
+                            <!-- GPIO 5 to Resistor -->
+                            <line x1="280" y1="111" x2="250" y2="111" stroke="#4CAF50" stroke-width="4"/>
+                            <text x="285" y="115" font-size="10" fill="#4CAF50" font-weight="bold">From GPIO 5</text>
+                            
+                            <!-- Resistor to LED+ -->
+                            <line x1="200" y1="111" x2="150" y2="111" stroke="#4CAF50" stroke-width="4"/>
+                            
+                            <!-- LED- to GND -->
+                            <line x1="150" y1="190" x2="60" y2="190" stroke="#343a40" stroke-width="4"/>
+                            <text x="100" y="205" font-size="10" fill="#343a40" font-weight="bold">To GND Rail</text>
+                            
+                            <!-- Connection points -->
+                            <circle cx="150" cy="111" r="3" fill="#ffc107"/>
+                            <circle cx="150" cy="190" r="3" fill="#343a40"/>
+                            <circle cx="200" cy="111" r="3" fill="#ffc107"/>
+                            <circle cx="250" cy="111" r="3" fill="#4CAF50"/>
+                            <circle cx="60" cy="190" r="3" fill="#343a40"/>
+                            
+                            <!-- Circuit flow arrows -->
+                            <defs>
+                                <marker id="arrow-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                    <polygon points="0 0, 10 3.5, 0 7" fill="#4CAF50"/>
+                                </marker>
+                                <marker id="arrow-black-2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                    <polygon points="0 0, 10 3.5, 0 7" fill="#343a40"/>
+                                </marker>
+                            </defs>
+                            
+                            <line x1="270" y1="105" x2="260" y2="105" stroke="#4CAF50" stroke-width="2" marker-end="url(#arrow-green)"/>
+                            <line x1="190" y1="105" x2="160" y2="105" stroke="#4CAF50" stroke-width="2" marker-end="url(#arrow-green)"/>
+                            <line x1="140" y1="195" x2="70" y2="195" stroke="#343a40" stroke-width="2" marker-end="url(#arrow-black-2)"/>
+                            
+                            <!-- Step numbers -->
+                            <circle cx="280" cy="90" r="12" fill="#007bff"/>
+                            <text x="280" y="95" text-anchor="middle" fill="white" font-size="10" font-weight="bold">1</text>
+                            
+                            <circle cx="225" cy="85" r="12" fill="#007bff"/>
+                            <text x="225" y="90" text-anchor="middle" fill="white" font-size="10" font-weight="bold">2</text>
+                            
+                            <circle cx="150" cy="95" r="12" fill="#007bff"/>
+                            <text x="150" y="100" text-anchor="middle" fill="white" font-size="10" font-weight="bold">3</text>
+                            
+                            <circle cx="100" cy="220" r="12" fill="#007bff"/>
+                            <text x="100" y="225" text-anchor="middle" fill="white" font-size="10" font-weight="bold">4</text>
+                            
+                            <!-- Legend -->
+                            <text x="175" y="370" text-anchor="middle" font-size="12" font-weight="bold" fill="#28a745">Circuit Complete!</text>
+                            <text x="175" y="385" text-anchor="middle" font-size="10">GPIO 5 → Resistor → LED+ → LED- → GND</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5: Switch -->
+            <div class="step" id="step-5" style="display:none;">
+                <div class="step-header">🔘 Step 5: Connect Toggle Switch (Status Control)</div>
+                <div class="step-content">
+                    <div class="step-instructions">
+                        <h3>🔘 Toggle Switch Circuit - Detailed Instructions:</h3>
+                        
+                        <div style="background: #d1ecf1; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #0c5460;">
+                            <h4>🔘 Switch Function - The Main Controller!</h4>
+                            <p><strong>This switch controls everything:</strong></p>
+                            <p>• <strong>Switch OFF (0)</strong> → Doctor status = "offline" → Red LED ON</p>
+                            <p>• <strong>Switch ON (1)</strong> → Doctor status = "online" → Green LED ON</p>
+                            <p><strong>Connected to GPIO 15</strong> with internal pullup resistor</p>
+                            <p><strong>No external resistor needed!</strong> ESP32 handles this internally</p>
+                        </div>
+
+                        <h4>Step-by-Step Switch Wiring:</h4>
+                        
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>5A.</strong> 🔘 <strong>Place Toggle Switch on breadboard:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Find a good spot on your breadboard (away from LEDs)</li>
+                                <li>Insert switch so both terminals go into breadboard</li>
+                                <li>Make sure switch can move freely (ON/OFF)</li>
+                                <li>Switch should sit firmly on breadboard</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>5B.</strong> 🔌 <strong>Connect GPIO 15 Wire:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Take a <span class="wire-color blue"></span> BLUE jumper wire</li>
+                                <li>Connect one end to ESP32 <strong>GPIO 15</strong> pin</li>
+                                <li>Connect other end to <strong>one terminal</strong> of the switch</li>
+                                <li>This is the signal wire that reads switch state</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>5C.</strong> ⚫ <strong>Connect Ground Wire:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Take another <span class="wire-color black"></span> BLACK jumper wire</li>
+                                <li>Connect one end to <strong>other terminal</strong> of the switch</li>
+                                <li>Connect other end to breadboard <strong>GND rail (-)</strong></li>
+                                <li>This completes the switch circuit</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>5D.</strong> 🧪 <strong>Test Switch Movement:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Gently move switch back and forth</li>
+                                <li>Should click into ON and OFF positions</li>
+                                <li>Check that wires don't come loose</li>
+                                <li>Switch should feel solid and secure</li>
+                            </ul>
+                        </div>
+
+                        <div class="check-item">
+                            <strong>✓ Final Check:</strong> 
+                            <p>Complete circuit: GPIO 15 → Blue Wire → Switch Terminal 1 → Switch Terminal 2 → Black Wire → GND Rail</p>
+                        </div>
+                        
+                        <div class="warning-item">
+                            <strong>⚠ Important:</strong> Switch direction doesn't matter - either terminal can connect to GPIO 15 or GND. What matters is one goes to GPIO 15 and one goes to GND.
+                        </div>
+
+                        <div style="background: #d4edda; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #28a745;">
+                            <h4>🎯 How the Switch Works:</h4>
+                            <p>When switch is <strong>OPEN</strong> → GPIO 15 reads HIGH (pullup) → Status = "offline" → Red LED ON</p>
+                            <p>When switch is <strong>CLOSED</strong> → GPIO 15 reads LOW (connected to GND) → Status = "online" → Green LED ON</p>
+                            <p><strong>WiFi Connection:</strong> Status changes are automatically sent to your ZU SmartCampus server!</p>
+                        </div>
+
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #ffc107;">
+                            <h4>🔧 Why No Resistor Needed:</h4>
+                            <p>ESP32 has a built-in <strong>pullup resistor</strong> on GPIO 15. This means:</p>
+                            <p>• When switch is OPEN → GPIO 15 is pulled HIGH (3.3V)</p>
+                            <p>• When switch is CLOSED → GPIO 15 is connected to GND (0V)</p>
+                            <p>• The Arduino code uses INPUT_PULLUP mode</p>
+                            <p>• Status is inverted in code: !digitalRead(SWITCH_PIN)</p>
+                            <p>• No external resistor required!</p>
+                        </div>
+
+                        <div style="background: #e2e3e5; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #6c757d;">
+                            <h4>🔄 Complete System Overview:</h4>
+                            <p><strong>You now have THREE circuits:</strong></p>
+                            <p>1. <strong>Switch Circuit:</strong> GPIO 15 ↔ Switch ↔ GND (Controls everything)</p>
+                            <p>2. <strong>Red LED Circuit:</strong> GPIO 4 → Resistor → Red LED → GND (Offline indicator)</p>
+                            <p>3. <strong>Green LED Circuit:</strong> GPIO 5 → Resistor → Green LED → GND (Online indicator)</p>
+                        </div>
+                    </div>
+                    <div class="step-visual">
+                        <svg width="350" height="450" viewBox="0 0 350 450">
+                            <!-- Breadboard section -->
+                            <rect x="50" y="50" width="250" height="350" fill="#f8f8f8" stroke="#ddd" stroke-width="2" rx="10"/>
+                            <text x="175" y="40" text-anchor="middle" font-size="14" font-weight="bold">Toggle Switch Circuit</text>
+                            
+                            <!-- GND Rail -->
+                            <line x1="60" y1="70" x2="60" y2="380" stroke="#343a40" stroke-width="6"/>
+                            <text x="45" y="65" font-size="10" fill="#343a40">GND</text>
+                            
+                            <!-- Toggle Switch with detailed representation -->
+                            <g id="toggle-switch">
+                                <!-- Switch body -->
+                                <rect x="140" y="200" width="70" height="35" fill="#607d8b" stroke="#455a64" stroke-width="3" rx="8"/>
+                                <text x="175" y="180" text-anchor="middle" font-size="12" font-weight="bold">TOGGLE SWITCH</text>
+                                
+                                <!-- Switch terminals -->
+                                <circle cx="155" cy="217" r="8" fill="#ffc107" stroke="#f39c12" stroke-width="2"/>
+                                <circle cx="195" cy="217" r="8" fill="#ffc107" stroke="#f39c12" stroke-width="2"/>
+                                
+                                <!-- Switch lever -->
+                                <rect x="170" y="205" width="10" height="25" fill="#2c3e50" rx="5"/>
+                                <text x="175" y="250" text-anchor="middle" font-size="10">ON/OFF Control</text>
+                                
+                                <!-- Terminal labels -->
+                                <text x="155" y="245" text-anchor="middle" font-size="9" fill="#666">Terminal 1</text>
+                                <text x="195" y="245" text-anchor="middle" font-size="9" fill="#666">Terminal 2</text>
+                            </g>
+                            
+                            <!-- Wires with clear paths -->
+                            <!-- GPIO 15 to Switch Terminal 1 -->
+                            <line x1="280" y1="217" x2="163" y2="217" stroke="#007bff" stroke-width="5"/>
+                            <text x="285" y="222" font-size="10" fill="#007bff" font-weight="bold">From GPIO 15</text>
+                            
+                            <!-- Switch Terminal 2 to GND -->
+                            <line x1="187" y1="217" x2="60" y2="217" stroke="#343a40" stroke-width="5"/>
+                            <text x="120" y="232" font-size="10" fill="#343a40" font-weight="bold">To GND Rail</text>
+                            
+                            <!-- Connection points -->
+                            <circle cx="163" cy="217" r="4" fill="#007bff"/>
+                            <circle cx="187" cy="217" r="4" fill="#343a40"/>
+                            <circle cx="280" cy="217" r="4" fill="#007bff"/>
+                            <circle cx="60" cy="217" r="4" fill="#343a40"/>
+                            
+                            <!-- Circuit flow arrows -->
+                            <defs>
+                                <marker id="arrow-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                    <polygon points="0 0, 10 3.5, 0 7" fill="#007bff"/>
+                                </marker>
+                                <marker id="arrow-black-3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                    <polygon points="0 0, 10 3.5, 0 7" fill="#343a40"/>
+                                </marker>
+                            </defs>
+                            
+                            <line x1="270" y1="212" x2="173" y2="212" stroke="#007bff" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                            <line x1="177" y1="212" x2="70" y2="212" stroke="#343a40" stroke-width="2" marker-end="url(#arrow-black-3)"/>
+                            
+                            <!-- Step numbers -->
+                            <circle cx="280" cy="195" r="12" fill="#007bff"/>
+                            <text x="280" y="200" text-anchor="middle" fill="white" font-size="10" font-weight="bold">1</text>
+                            
+                            <circle cx="175" cy="160" r="12" fill="#007bff"/>
+                            <text x="175" y="165" text-anchor="middle" fill="white" font-size="10" font-weight="bold">2</text>
+                            
+                            <circle cx="120" cy="195" r="12" fill="#007bff"/>
+                            <text x="120" y="200" text-anchor="middle" fill="white" font-size="10" font-weight="bold">3</text>
+                            
+                            <!-- Switch states illustration -->
+                            <g id="switch-states">
+                                <text x="175" y="290" text-anchor="middle" font-size="12" font-weight="bold">Switch States:</text>
+                                
+                                <!-- OFF State -->
+                                <rect x="100" y="300" width="60" height="25" fill="#ffebee" stroke="#f44336" stroke-width="2" rx="5"/>
+                                <text x="130" y="318" text-anchor="middle" font-size="10" font-weight="bold" fill="#d32f2f">OFF = HIGH</text>
+                                <text x="130" y="330" text-anchor="middle" font-size="8" fill="#666">Red LED ON</text>
+                                
+                                <!-- ON State -->
+                                <rect x="190" y="300" width="60" height="25" fill="#e8f5e8" stroke="#4caf50" stroke-width="2" rx="5"/>
+                                <text x="220" y="318" text-anchor="middle" font-size="10" font-weight="bold" fill="#388e3c">ON = LOW</text>
+                                <text x="220" y="330" text-anchor="middle" font-size="8" fill="#666">Green LED ON</text>
+                            </g>
+                            
+                            <!-- Internal pullup illustration -->
+                            <g id="pullup-explanation">
+                                <text x="175" y="360" text-anchor="middle" font-size="11" font-weight="bold">Internal Pullup Resistor</text>
+                                <line x1="150" y1="370" x2="200" y2="370" stroke="#ffc107" stroke-width="3"/>
+                                <text x="175" y="380" text-anchor="middle" font-size="9" fill="#666">Built into ESP32 GPIO 15</text>
+                            </g>
+                            
+                            <!-- Legend -->
+                            <text x="175" y="420" text-anchor="middle" font-size="12" font-weight="bold" fill="#28a745">Switch Circuit Complete!</text>
+                            <text x="175" y="435" text-anchor="middle" font-size="10">GPIO 15 ↔ Switch ↔ GND (Controls Status)</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 6: Final Check -->
+            <div class="step" id="step-6" style="display:none;">
+                <div class="step-header">✅ Step 6: Final Verification</div>
+                <div class="step-content">
+                    <div class="step-instructions">
+                        <h3>Complete Circuit Check:</h3>
+                        <div class="check-item">✓ ESP32 positioned correctly across center gap</div>
+                        <div class="check-item">✓ Ground wire connected (GND → negative rail)</div>
+                        <div class="check-item">✓ Red LED: GPIO 4 → 220Ω → LED+ → LED- → GND</div>
+                        <div class="check-item">✓ Green LED: GPIO 5 → 220Ω → LED+ → LED- → GND</div>
+                        <div class="check-item">✓ Switch: GPIO 15 → Switch → GND</div>
+                        <div class="check-item">✓ All connections are firm and secure</div>
+                        
+                        <div class="warning-item">
+                            <strong>⚠ Before Power:</strong> Double-check LED polarity and all connections!
+                        </div>
+                    </div>
+                    <div class="step-visual">
+                        <svg width="300" height="250" viewBox="0 0 300 250">
+                            <!-- Complete circuit overview -->
+                            <rect x="50" y="50" width="200" height="150" fill="#f8f8f8" stroke="#ddd" stroke-width="2" rx="5"/>
+                            <rect x="120" y="100" width="60" height="50" fill="#2c3e50" rx="3"/>
+                            <circle cx="80" cy="80" r="8" fill="#ff4444"/>
+                            <circle cx="220" cy="80" r="8" fill="#4CAF50"/>
+                            <rect x="140" y="180" width="20" height="10" fill="#607d8b"/>
+                            <text x="150" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="#28a745">Circuit Complete!</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 7: WiFi Configuration -->
+            <div class="step" id="step-7" style="display:none;">
+                <div class="step-header">📶 Step 7: Configure WiFi & Server Settings</div>
+                <div class="step-content">
+                    <div class="step-instructions">
+                        <h3>📶 WiFi & Server Configuration:</h3>
+                        
+                        <div style="background: #d1ecf1; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #0c5460;">
+                            <h4>🔑 Required Information:</h4>
+                            <p><strong>1. WiFi Network Name (SSID)</strong> - Your home/office WiFi</p>
+                            <p><strong>2. WiFi Password</strong> - Your WiFi network password</p>
+                            <p><strong>3. Computer IP Address</strong> - Where XAMPP is running</p>
+                            <p><strong>4. API Key</strong> - From your virtual_switch.php page</p>
+                        </div>
+
+                        <h4>Step-by-Step Configuration:</h4>
+                        
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>7A.</strong> 📶 <strong>Find Your WiFi Information:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>WiFi Name: Check your router or ask network admin</li>
+                                <li>WiFi Password: Usually on router sticker or saved in your device</li>
+                                <li>Make sure ESP32 will be on same network as your computer</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>7B.</strong> 💻 <strong>Find Your Computer's IP Address:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li><strong>Windows:</strong> Open Command Prompt → Type <code>ipconfig</code> → Look for IPv4 Address</li>
+                                <li><strong>Example:</strong> 192.168.1.59 (yours will be different)</li>
+                                <li>Make sure XAMPP Apache is running on this computer</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0;">
+                            <p><strong>7C.</strong> 🔑 <strong>Get API Key from ZU SmartCampus:</strong></p>
+                            <ul style="margin-left: 20px;">
+                                <li>Open your browser → Go to <code>localhost/php%20project/virtual_switch.php</code></li>
+                                <li>Look for "API Key" section on the page</li>
+                                <li>Copy the long string (like: 994321d79c563e40051e56d878e32829)</li>
+                            </ul>
+                        </div>
+
+                        <div class="check-item">
+                            <strong>✓ Ready Check:</strong> You have WiFi name, password, computer IP, and API key
+                        </div>
+                        
+                        <div class="warning-item">
+                            <strong>⚠ Important:</strong> ESP32 and computer must be on the same WiFi network!
+                        </div>
+                    </div>
+                    <div class="step-visual">
+                        <svg width="350" height="300" viewBox="0 0 350 300">
+                            <!-- WiFi Configuration Diagram -->
+                            <rect x="50" y="50" width="250" height="200" fill="#f8f8f8" stroke="#ddd" stroke-width="2" rx="10"/>
+                            <text x="175" y="40" text-anchor="middle" font-size="14" font-weight="bold">WiFi Configuration</text>
+                            
+                            <!-- Router -->
+                            <rect x="140" y="80" width="70" height="40" fill="#007bff" rx="5"/>
+                            <text x="175" y="105" text-anchor="middle" fill="white" font-size="12" font-weight="bold">WiFi Router</text>
+                            
+                            <!-- Computer -->
+                            <rect x="80" y="160" width="60" height="40" fill="#28a745" rx="5"/>
+                            <text x="110" y="185" text-anchor="middle" fill="white" font-size="10" font-weight="bold">Computer</text>
+                            <text x="110" y="215" text-anchor="middle" font-size="9">XAMPP Server</text>
+                            
+                            <!-- ESP32 -->
+                            <rect x="210" y="160" width="60" height="40" fill="#dc3545" rx="5"/>
+                            <text x="240" y="185" text-anchor="middle" fill="white" font-size="10" font-weight="bold">ESP32</text>
+                            <text x="240" y="215" text-anchor="middle" font-size="9">IoT Device</text>
+                            
+                            <!-- WiFi Signals -->
+                            <path d="M 175 120 Q 130 140 110 160" stroke="#007bff" stroke-width="2" fill="none" stroke-dasharray="5,5"/>
+                            <path d="M 175 120 Q 220 140 240 160" stroke="#007bff" stroke-width="2" fill="none" stroke-dasharray="5,5"/>
+                            
+                            <!-- Connection Line -->
+                            <line x1="140" y1="180" x2="210" y2="180" stroke="#ffc107" stroke-width="3"/>
+                            <text x="175" y="175" text-anchor="middle" font-size="9" font-weight="bold">API Communication</text>
+                            
+                            <text x="175" y="270" text-anchor="middle" font-size="12" font-weight="bold" fill="#28a745">Same Network Required!</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 8: Upload Code -->
+            <div class="step" id="step-8" style="display:none;">
+                <div class="step-header">💻 Step 8: Upload Arduino Code</div>
+                <div class="step-content">
+                    <div class="step-instructions">
+                        <h3>Programming Steps:</h3>
+                        
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #ffc107;">
+                            <h4>📝 Code Configuration Required:</h4>
+                            <p>You MUST update these lines in <code>esp32_dual_led_status.ino</code>:</p>
+                            <p><strong>Line 29:</strong> <code>const char* ssid = "YOUR_WIFI_NAME";</code></p>
+                            <p><strong>Line 30:</strong> <code>const char* password = "YOUR_WIFI_PASSWORD";</code></p>
+                            <p><strong>Line 33:</strong> <code>const char* serverURL = "http://YOUR_IP/php%20project/iot_api.php";</code></p>
+                            <p><strong>Line 34:</strong> <code>const char* apiKey = "YOUR_API_KEY";</code></p>
+                        </div>
+
+                        <h4>Upload Process:</h4>
+                        <p><strong>1.</strong> Connect USB cable to ESP32 and computer</p>
+                        <p><strong>2.</strong> Open Arduino IDE</p>
+                        <p><strong>3.</strong> Load: <code>esp32_dual_led_status.ino</code></p>
+                        <p><strong>4.</strong> Update WiFi credentials and server settings (see above)</p>
+                        <p><strong>5.</strong> Select Board: ESP32 Dev Module</p>
+                        <p><strong>6.</strong> Select correct COM Port</p>
+                        <p><strong>7.</strong> Click Upload button</p>
+                        
+                        <div class="check-item">
+                            <strong>✓ Success:</strong> "Done uploading" message appears
+                        </div>
+                        
+                        <div class="warning-item">
+                            <strong>⚠ Common Issues:</strong> If upload fails, try pressing BOOT button on ESP32 during upload
+                        </div>
+                    </div>
+                    <div class="step-visual">
+                        <svg width="300" height="200" viewBox="0 0 300 200">
+                            <rect x="50" y="50" width="200" height="120" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2" rx="10"/>
+                            <rect x="70" y="70" width="160" height="80" fill="#007bff" rx="5"/>
+                            <text x="150" y="115" text-anchor="middle" fill="white" font-size="14" font-weight="bold">Arduino IDE</text>
+                            <circle cx="200" cy="90" r="8" fill="#28a745"/>
+                            <text x="150" y="185" text-anchor="middle" font-size="12">Upload Code</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 9: Test -->
+            <div class="step" id="step-9" style="display:none;">
+                <div class="step-header">🎉 Step 9: Test Your Circuit!</div>
+                <div class="step-content">
+                    <div class="step-instructions">
+                        <h3>Testing Procedure:</h3>
+                        <p><strong>1.</strong> Open Serial Monitor (115200 baud)</p>
+                        <p><strong>2.</strong> Watch for WiFi connection messages</p>
+                        <p><strong>3.</strong> Toggle switch and observe LEDs:</p>
+                        <ul>
+                            <li><strong>Switch OFF</strong> → 🔴 Red LED ON (offline)</li>
+                            <li><strong>Switch ON</strong> → 🟢 Green LED ON (online)</li>
+                        </ul>
+                        <p><strong>4.</strong> Verify WiFi connection in Serial Monitor</p>
+                        <p><strong>5.</strong> Check server communication messages</p>
+                        <p><strong>6.</strong> Test database updates in phpMyAdmin</p>
+                        <p><strong>7.</strong> Verify virtual switch synchronization</p>
+                        
+                        <div style="background: #d4edda; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #28a745;">
+                            <h4>📶 Expected Serial Monitor Output:</h4>
+                            <p><code>WiFi Connected Successfully!</code></p>
+                            <p><code>IP Address: 192.168.1.xxx</code></p>
+                            <p><code>Server URL: http://192.168.1.59/php%20project/iot_api.php</code></p>
+                            <p><code>✓ Status updated successfully in database!</code></p>
+                        </div>
+                        
+                        <div class="check-item">
+                            <strong>🎉 Success!</strong> Your ESP32 dual LED status controller with WiFi is working!
+                        </div>
+                        
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 5px solid #ffc107;">
+                            <h4>🔧 Troubleshooting:</h4>
+                            <p><strong>WiFi Connection Failed:</strong> Check SSID and password in code</p>
+                            <p><strong>Server Connection Failed:</strong> Verify computer IP address and XAMPP is running</p>
+                            <p><strong>API Error:</strong> Check API key from virtual_switch.php</p>
+                            <p><strong>LEDs not working:</strong> Check GPIO pin connections and LED polarity</p>
+                        </div>
+                    </div>
+                    <div class="step-visual">
+                        <svg width="300" height="200" viewBox="0 0 300 200">
+                            <circle cx="120" cy="100" r="15" fill="#ff4444"/>
+                            <circle cx="180" cy="100" r="15" fill="#4CAF50"/>
+                            <text x="120" y="130" text-anchor="middle" font-size="10">Offline</text>
+                            <text x="180" y="130" text-anchor="middle" font-size="10">Online</text>
+                            <rect x="140" y="160" width="20" height="10" fill="#607d8b"/>
+                            <text x="150" y="185" text-anchor="middle" font-size="12" font-weight="bold">Working!</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn" onclick="previousStep()" id="prev-btn" style="display:none;">⬅ Previous</button>
+                <button class="btn" onclick="nextStep()" id="next-btn">Start Step 1 ➡</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 9;
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = 
+                `Step ${currentStep} of ${totalSteps} - ${getStepTitle(currentStep)}`;
+        }
+
+        function getStepTitle(step) {
+            const titles = [
+                'Get Ready!', 'Position ESP32', 'Ground Connection', 'Red LED Circuit',
+                'Green LED Circuit', 'Switch Connection', 'Final Check', 'WiFi Setup', 'Upload Code', 'Test Circuit!'
+            ];
+            return titles[step] || 'Complete!';
+        }
+
+        function showStep(step) {
+            // Hide all steps
+            for (let i = 0; i <= totalSteps; i++) {
+                const stepElement = document.getElementById(`step-${i}`);
+                if (stepElement) {
+                    stepElement.style.display = 'none';
+                }
+            }
+            
+            // Show current step
+            const currentStepElement = document.getElementById(`step-${step}`);
+            if (currentStepElement) {
+                currentStepElement.style.display = 'block';
+            }
+            
+            // Update navigation buttons
+            document.getElementById('prev-btn').style.display = step > 0 ? 'inline-block' : 'none';
+            document.getElementById('next-btn').textContent = 
+                step < totalSteps ? `Next Step ${step + 1} ➡` : '🎉 Complete!';
+            
+            updateProgress();
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            } else {
+                alert('🎉 Congratulations! Your ESP32 dual LED status controller is complete!');
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+
+        // Initialize
+        showStep(0);
+        
+        // Theme toggle functionality
+        function toggleTheme() {
+            if (window.themeManager) {
+                window.themeManager.toggleTheme();
+                updateThemeIcon();
+            } else {
+                // Fallback theme toggle
+                const body = document.body;
+                const currentTheme = body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                body.setAttribute('data-theme', newTheme);
+                updateThemeIcon();
+            }
+        }
+        
+        function updateThemeIcon() {
+            const themeIcon = document.getElementById('theme-icon');
+            const currentTheme = document.body.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                themeIcon.className = 'fas fa-sun';
+            } else {
+                themeIcon.className = 'fas fa-moon';
+            }
+        }
+        
+        // Initialize theme on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.themeManager) {
+                window.themeManager.initializeTheme();
+            }
+            updateThemeIcon();
+        });
+    </script>
+</body>
+</html>
